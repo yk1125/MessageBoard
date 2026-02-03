@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",           // 编译目标
+    "module": "commonjs",          // 模块系统
+    "strict": true,                // 严格模式
+    "esModuleInterop": true,       // 兼容性
+    "skipLibCheck": true,          // 跳过库检查
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "experimentalDecorators": true,  // 支持装饰器
+    "emitDecoratorMetadata": true,
+    "noImplicitAny": false,         // 允许 any 类型
+    "declaration": true,
+    "outDir": "dist"
+  },
+  "include": [
+    "app.ts",
+    "app/**/*",
+    "config/**/*",
+    "typings/**/*"
+  ]
+}
