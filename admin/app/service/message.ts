@@ -8,7 +8,7 @@ export default class MessageService extends Service {
         //1.处理图片上传
         const {ctx} = this;
         //ctx.origin 获取当前请求的源地址:完整域名+端口号
-        let avatarUrl = `${ctx.origin}/public/static/default-avatar.jpg`;
+        let avatarUrl = `https://772f420.r10.cpolar.top/public/static/default-avatar.jpg`;
 
         if(avatarFile){
             try{
@@ -37,7 +37,7 @@ export default class MessageService extends Service {
                 fs.copyFileSync(avatarFile.filepath, targetPath);
 
                 //拼接访问url
-                avatarUrl = `${ctx.origin}/public/uploads/avatars/${filename}`;
+                avatarUrl = `https://772f420.r10.cpolar.top/public/uploads/avatars/${filename}`;
             }catch(err){
                 ctx.logger.error('头像上传失败:',err);
                 throw new Error('头像上传失败');

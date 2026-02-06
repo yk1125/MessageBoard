@@ -19,12 +19,12 @@
           :key="item.id"
           class="message-item"
         >
-          <img :src="item.User.AvatarUrl" class="avatar" />
+          <img :src="item.avatar" class="avatar" />
           <div class="content">
-            <div class="username">{{ item.username }}</div>
+            <div class="username">{{ item.nickname }}</div>
             <div class="text">{{ item.content }}</div>
             <div class="meta">
-              <span>{{ item.address }}</span>
+              <span>{{ item.location }}</span>
               <span class="dot">·</span>
               <span>{{ formatTime(item.created_at) }}</span>
             </div>
@@ -104,8 +104,8 @@ const loadMessages = async (page: number) => {
   try {
     const res = await getMessageList(page, pageSize)
     console.log('获取留言列表:', res)
-    messages.value = res.messages
-    total.value = res.total
+    messages.value = res.list
+    total.value = res.totalCount
   } catch (error) {
     console.error('加载失败:', error)
     showToast('加载失败')

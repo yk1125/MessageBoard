@@ -14,7 +14,14 @@ export default (appInfo: EggAppInfo) => {
     config.security = {
         csrf:{
             enable:false
-        }
+        },
+        domainWhiteList: ['*']  // 允许所有域名跨域访问（生产环境建议指定具体域名）
+    }
+
+    // 配置跨域
+    config.cors = {
+        origin: '*',  // 允许所有来源（生产环境建议指定具体域名）
+        allowMethods: 'GET,HEAD,PUT,POST,DELETE,PATCH'
     }
 
     config.sequelize = {
@@ -43,6 +50,7 @@ export default (appInfo: EggAppInfo) => {
     };
     config.cluster = {
         listen: {
+            host: '0.0.0.0',  // 允许外网访问（内网穿透必须）
             port: 9980,
         }
     }
@@ -57,6 +65,14 @@ export default (appInfo: EggAppInfo) => {
         dir: appInfo.baseDir + '/app/public'
     }
 
+    config.redis = {
+        client: {
+            host: '127.0.0.1',
+            port: 6379,
+            password: '',
+            db: 0,
+        },
+    };
     return {
         ...config
     };

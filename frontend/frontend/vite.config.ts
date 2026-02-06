@@ -37,7 +37,7 @@ export default defineConfig({
     host: true,  // 允许手机访问
     proxy: {
       '/api': {
-        target: 'http://localhost:9980',  // 后端地址
+        target: 'http://53e1b575.r16.cpolar.top',  // 后端地址
         changeOrigin: true,
       },
     },

@@ -2,52 +2,50 @@ import request from '@/utils/request'
 
 export interface Message {
   id: number
-  username: string
+  nickname: string
   content: string
-  address: string
+  location: string
   like_count: number
+  avatar: string
   created_at: string
   updated_at: string
-  User: {
-    username: string
-    AvatarUrl: string
-  }
 }
 
 export interface MessageListResponse {
-  total: number
-  messages: Message[]
+  totalCount: number
+  list: any[]
 }
 
 export interface CreateMessageData {
-  username: string
+  nickname: string
   content: string
-  address: string
-  avatar?: File
+  location: string
+  avatar?: string
+}
+
+export interface avatarFile {
+  avatar: File
 }
 
 // 获取留言列表
 export function getMessageList(page: number = 1, pageSize: number = 10) {
-  return request.get<any, MessageListResponse>('/messages/list', {
-    params: { page, pageSize }
+  return request.get<any, MessageListResponse>('/message/list', {
+    params: { currentPage: page, pageSize }
+  })
+}
+
+//头像上传
+export function uploadAvatar(file: File) {
+  const formData = new FormData()
+  formData.append('avatar', file)
+  return request.post('/upload/avatar', formData, {
+    headers: {  'Content-Type': 'multipart/form-data' }
   })
 }
 
 // 创建留言
 export function createMessage(data: CreateMessageData) {
-  const formData = new FormData()
-  formData.append('username', data.username)
-  formData.append('content', data.content)
-  formData.append('address', data.address)
-  if (data.avatar) {
-    formData.append('avatar', data.avatar)
-  }
-
-  return request.post('/messages/create', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  })
+  return request.post('/message/publish',data)
 }
 
 // 点赞

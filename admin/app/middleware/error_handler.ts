@@ -1,5 +1,4 @@
 import {Context} from 'egg';
-import { stat } from 'node:fs';
 
 export default () => {
     return async function errorHandler(ctx: Context, next: () => Promise<any>) {

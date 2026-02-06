@@ -32,7 +32,7 @@
         <div class="form-item">
           <div class="label required">昵称*</div>
           <van-field
-            v-model="formData.username"
+            v-model="formData.nickname"
             show-word-limit
           />
         </div>
@@ -69,7 +69,7 @@
 import { ref, watch } from 'vue'
 import { showToast } from 'vant'
 import type { UploaderFileListItem } from 'vant'
-import { createMessage } from '@/api/message'
+import { createMessage,uploadAvatar } from '@/api/message'
 import { getCurrentLocation } from '@/utils/location'
 
 const visible = defineModel<boolean>({ required: true })
@@ -81,25 +81,41 @@ const loading = ref(false)
 const locating = ref(false)
 const fileList = ref<UploaderFileListItem[]>([])
 const formData = ref({
-  username: '',
+  nickname: '',
   content: '',
-  address: ''
+  location: ''
 })
+
+const contentWordCount = computed(() => {
+  return formData.value.content.replace(/\s+/g, '').length
+})
+// 最大字数限制
+const MAX_WORD_COUNT = 200
 
 // 监听弹窗打开，自动获取定位
 watch(visible, async (newVal) => {
-  if (newVal && !formData.value.address) {
+  if (newVal && !formData.value.location) {
     // 弹窗打开且地址为空时，自动定位
     await autoGetLocation()
   }
 })
+
+const getSimpleDeviceId = () => {
+  let deviceId = localStorage.getItem('device_id');
+  if (!deviceId) {
+    // 生成随机UUID
+    deviceId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    localStorage.setItem('device_id', deviceId);
+  }
+  return deviceId;
+}
 
 // 自动获取定位（静默，不显示成功提示）
 const autoGetLocation = async () => {
   locating.value = true
   try {
     const location = await getCurrentLocation()
-    formData.value.address = location.formatted
+    formData.value.location = location.formatted
     console.log('自动定位成功:', location.formatted)
   } catch (error: any) {
     console.log('自动定位失败:', error.message)
@@ -117,9 +133,9 @@ const onOversize = () => {
 // 关闭弹窗
 const handleClose = () => {
   formData.value = {
-    username: '',
+    nickname: '',
     content: '',
-    address: ''
+    location: ''
   }
   fileList.value = []
 }
@@ -127,7 +143,7 @@ const handleClose = () => {
 // 提交表单
 const handleSubmit = async () => {
   // 验证
-  if (!formData.value.username.trim()) {
+  if (!formData.value.nickname.trim()) {
     showToast('请输入昵称')
     return
   }
@@ -135,35 +151,48 @@ const handleSubmit = async () => {
     showToast('请输入留言内容')
     return
   }
-
+    if (contentWordCount.value > MAX_WORD_COUNT) {
+    showToast(`留言内容最多${MAX_WORD_COUNT}字，当前已输入${contentWordCount.value}字`)
+    return
+  }
   // 如果自动定位失败，使用默认地址
-  if (!formData.value.address.trim()) {
-    formData.value.address = '未知地区'
+  if (!formData.value.location.trim()) {
+    formData.value.location = '未知地区'
   }
 
   try {
     loading.value = true
 
     const data: any = {
-      username: formData.value.username.trim(),
+      nickname: formData.value.nickname.trim(),
       content: formData.value.content.trim(),
-      address: formData.value.address.trim()
+      location: formData.value.location.trim()
     }
-
     // 如果有上传头像
     if (fileList.value.length > 0) {
+      console.log('上传头像:', fileList.value)
       const uploadItem = fileList.value[0]
       // Vant uploader 中文件对象在 file 属性中
       if (uploadItem && uploadItem.file) {
-        data.avatar = uploadItem.file
+        const res = await uploadAvatar(uploadItem.file as File)
+        data.avatar = (res as any).avatarUrl
       }
     }
 
-    await createMessage(data)
-    showToast('留言成功')
+    data.deviceId = getSimpleDeviceId()
+    const res = await createMessage(data)
+    if(res)
+    {
+      showToast('留言成功')
     visible.value = false
     handleClose()
     emit('success')
+    }
+    else{
+      showToast('超过三条啦，请一分钟后再发送噢~')
+    visible.value = false
+    handleClose()
+    }
   } catch (error) {
     console.error('留言失败:', error)
   } finally {
